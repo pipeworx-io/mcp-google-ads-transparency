@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pipeworx-io/google-ads-transparency",
+  "title": "Google Ads Transparency",
+  "description": "Google Ads Transparency MCP -- ads from Google's public Ads Transparency Center dataset, queried…",
+  "version": "0.1.0",
+  "websiteUrl": "https://pipeworx.io/packs/google-ads-transparency",
+  "repository": {
+    "url": "https://github.com/pipeworx-io/mcp-google-ads-transparency",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gateway.pipeworx.io/google-ads-transparency/mcp"
+    }
+  ]
+}

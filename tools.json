@@ -1,0 +1,245 @@
+[
+  {
+    "name": "gads_transparency_ads",
+    "description": "List ads from the GOOGLE ADS TRANSPARENCY CENTER for an advertiser: ad format, the ad's Transparency Center page URL (preview), advertiser name and verification status, topic, who paid, and per-country first shown, last shown and impression range, with pagination. Send a domain (matched to the advertiser's name, because the dataset has no domain column) or an advertiser_id. PREFER for 'what ads is <company> running on Google', 'show Google ads transparency for <domain>'. Source: Google's public Ads Transparency Center BigQuery dataset (creative_stats). Covers ads served in the European Economic Area and Turkey only; no headline, description, landing page or image bytes. Requires an API key: your own Google Cloud credential passed as _apiKey (a service-account JSON key, or an OAuth 2 access token with the BigQuery scope). BigQuery bills the query to YOUR project; Pipeworx supplies no credential and pays nothing. Each query is capped by maximumBytesBilled (default 10 GB) so it cannot run up an unbounded bill.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "_apiKey": {
+          "type": "string",
+          "description": "REQUIRED. Your own Google Cloud credential: the full service-account JSON key text, or an OAuth 2 access token with the https://www.googleapis.com/auth/bigquery scope. The query is billed to your project."
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Google Cloud project that runs and is billed for the query. Optional when _apiKey is a service-account JSON (its project is used); required with an access token, also on page_token calls."
+        },
+        "domain": {
+          "type": "string",
+          "description": "Advertiser domain, e.g. \"booking.com\". Matched as a name fragment (booking) against the advertiser disclosed and legal names; the dataset has no domain column. Use advertiser_id for an exact match."
+        },
+        "advertiser_id": {
+          "type": "string",
+          "description": "Exact advertiser id (e.g. AR01234567890123456789), as in the creative_page_url. Used instead of domain when given."
+        },
+        "region": {
+          "type": "string",
+          "description": "Only ads shown in this ISO 3166-1 alpha-2 region, e.g. \"FR\" (EEA countries and TR only)."
+        },
+        "date_from": {
+          "type": "string",
+          "description": "YYYY-MM-DD. Only ads last shown on or after this date."
+        },
+        "date_to": {
+          "type": "string",
+          "description": "YYYY-MM-DD. Only ads first shown on or before this date."
+        },
+        "page_size": {
+          "type": "number",
+          "description": "Ads per page, 1-100 (default 10)."
+        },
+        "page_token": {
+          "type": "string",
+          "description": "next_page_token from the previous response, to fetch the next page of the same query (no new scan is billed)."
+        },
+        "max_bytes_billed": {
+          "type": "number",
+          "description": "Refuse the query if BigQuery would bill more than this many bytes (default 10000000000, max 100000000000)."
+        }
+      },
+      "required": [
+        "_apiKey"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Publisher and dataset"
+        },
+        "match_basis": {
+          "type": "string",
+          "description": "How the advertiser was matched: advertiser_id (exact) or name_fragment (domain label found in the advertiser name)"
+        },
+        "coverage": {
+          "type": "string",
+          "description": "Region coverage of the dataset"
+        },
+        "status": {
+          "type": "string",
+          "description": "complete, or job_running when BigQuery had not finished (retry with next_page_token)"
+        },
+        "returned": {
+          "type": "number",
+          "description": "Ads in this page"
+        },
+        "total_matching_ads": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Total ads the query matched (capped at 500), when BigQuery reports it"
+        },
+        "empty": {
+          "type": "boolean",
+          "description": "True when the query ran successfully and matched no ads"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Pass as page_token for the next page; null on the last page"
+        },
+        "ads": {
+          "type": "array",
+          "description": "Ads, most recently shown first",
+          "items": {
+            "type": "object",
+            "properties": {
+              "advertiser_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Advertiser id"
+              },
+              "creative_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Ad (creative) id"
+              },
+              "format": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Ad format (ad_format_type), e.g. TEXT, IMAGE, VIDEO"
+              },
+              "preview_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Link to the ad on the Ads Transparency Center (creative_page_url); the dataset holds no image bytes"
+              },
+              "first_shown": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Earliest first-shown date across the regions (YYYY-MM-DD)"
+              },
+              "last_shown": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Latest last-shown date across the regions (YYYY-MM-DD)"
+              },
+              "advertiser_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Advertiser disclosed name"
+              },
+              "advertiser_legal_name": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Advertiser legal name"
+              },
+              "advertiser_location": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Advertiser ISO 3166-2 location"
+              },
+              "verification_status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Whether the advertiser verified its identity with Google"
+              },
+              "topic": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Ad topic"
+              },
+              "funded_by": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Payer when different from the advertiser"
+              },
+              "funded_by_google_ad_grants": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "True when funded by a Google Ad Grants in-kind donation"
+              },
+              "regions": {
+                "type": "array",
+                "description": "Per-region serving stats (EEA and Turkey)",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "region_code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 3166-2 region code, or an aggregate such as EEA"
+                    },
+                    "first_shown": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "First date shown in the region"
+                    },
+                    "last_shown": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Last date shown in the region"
+                    },
+                    "times_shown_lower_bound": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Impression range lower bound; null when none in the reporting period"
+                    },
+                    "times_shown_upper_bound": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Impression range upper bound; null when none in the reporting period"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "billing_note": {
+          "type": "string",
+          "description": "Reminder that BigQuery bills the caller project, with the bytes cap used"
+        }
+      }
+    }
+  }
+]
